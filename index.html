@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Café FM • Sua Rádio Lofi 24h</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="rainCanvas"></canvas>
+
+<!-- WELCOME OVERLAY -->
+<div class="welcome-overlay" id="welcomeOverlay">
+  <div class="welcome-cup">☕</div>
+  <div class="welcome-title">Bem-vindo ao<br>Café FM</div>
+  <div class="welcome-sub" id="welcomeMsg">Um cantinho tranquilo na internet, só para você. Sem pressa, sem ruído — só música e aconchego.</div>
+  <div class="welcome-weather" id="welcomeWeather"></div>
+  <div class="welcome-time" id="welcomeTime"></div>
+  <button class="btn-enter" onclick="enterCafe()">Entrar no Café ✦</button>
+</div>
+
+<!-- DO NOT DISTURB BUTTON -->
+<button class="dnd-btn" id="dndBtn" onclick="toggleDND()" title="Modo Silêncio">🌙</button>
+
+<header>
+  <div class="logo-wrap">
+    <div class="logo-icon">☕</div>
+    <div class="logo-text">Café FM<span>Lofi Radio · 24h</span></div>
+  </div>
+  <nav>
+    <a href="#player">Ao Vivo</a>
+    <a href="#grade">Programação</a>
+    <a href="#programas">Programas</a>
+    <a href="#podcasts">Podcasts</a>
+  </nav>
+  <div class="on-air"><span class="on-air-dot"></span>No Ar Agora</div>
+  <div class="weather-strip" id="weatherStrip" style="display:none">
+    <span id="weatherIcon">🌤️</span>
+    <span id="weatherText">—</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="player">
+  <canvas id="cafeCanvas"></canvas>
+  <div class="window-frame"><div class="window-pane"></div><div class="window-cross-h"></div><div class="window-cross-v"></div></div>
+
+  <div class="player-card">
+    <div class="card-eyebrow">✦ transmissão ao vivo · 24 horas ✦</div>
+    <h1 class="station-title">Café FM</h1>
+    <p class="station-sub">lofi beats para estudar, relaxar e sonhar</p>
+
+    <div class="channel-tabs">
+      <button class="ch-tab" onclick="switchChannel(0,this)">☕ Café</button>
+      <button class="ch-tab" onclick="switchChannel(1,this)">🌧️ Chuva</button>
+      <button class="ch-tab" onclick="switchChannel(2,this)">🌙 Noite</button>
+      <button class="ch-tab" onclick="switchChannel(3,this)">🌿 Natureza</button>
+      <button class="ch-tab active" onclick="switchChannel(4,this)">🎹 Jazz</button>
+    </div>
+
+    <div class="now-playing">
+      <div class="np-label">♪ tocando agora</div>
+      <div class="np-title" id="npTitle">Jazz Lofi Radio — Smooth Cafe Jazz</div>
+      <div class="np-artist" id="npArtist">Chillhop · Jazz Cafe · Ao vivo</div>
+    </div>
+
+    <div class="waveform" id="waveform"></div>
+
+    <div class="controls">
+      <button class="btn-side" onclick="prevChannel()">⏮</button>
+      <button class="btn-main-play" id="mainPlay" onclick="toggleMain()"><span id="mainPlayIcon">▶</span></button>
+      <button class="btn-side" onclick="nextChannel()">⏭</button>
+    </div>
+
+    <div class="volume-row">
+      <span>🔈</span>
+      <input type="range" min="0" max="100" value="80" id="volSlider">
+      <span>🔊</span>
+    </div>
+
+    <div class="mood-row">
+      <button class="mood-btn active" onclick="setMood(this,'foco')" title="Foco">📚</button>
+      <button class="mood-btn" onclick="setMood(this,'cafe')" title="Café">☕</button>
+      <button class="mood-btn" onclick="setMood(this,'chuva')" title="Chuva">🌧️</button>
+      <button class="mood-btn" onclick="setMood(this,'dormir')" title="Dormir">😴</button>
+      <button class="mood-btn" onclick="setMood(this,'natureza')" title="Natureza">🌿</button>
+    </div>
+    <div class="mood-label" id="moodLabel">mood: foco & estudo</div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-n">24h</div><div class="stat-l">No Ar</div></div>
+      <div class="stat"><div class="stat-n">5</div><div class="stat-l">Canais</div></div>
+      <div class="stat"><div class="stat-n">94.7</div><div class="stat-l">MHz FM</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- GRADE -->
+<div class="schedule-bg" id="grade">
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="s-eyebrow">Programação Hoje</div>
+      <h2 class="s-title">Grade do Dia</h2>
+    </div>
+    <div class="schedule-list">
+      <div class="sched-item"><div class="sched-time">00:00–05:00</div><div><div class="sched-name">Madrugada Lofi</div><div class="sched-host">Beats lentos para a noite funda</div></div><div class="sched-badge">Ambient</div></div>
+      <div class="sched-item"><div class="sched-time">05:00–07:00</div><div><div class="sched-name">Amanhecer Suave</div><div class="sched-host">Piano e natureza para acordar</div></div><div class="sched-badge">Piano</div></div>
+      <div class="sched-item now"><div class="sched-time">07:00–10:00</div><div><div class="sched-name">Morning Lofi ☕</div><div class="sched-host">Café e jazz para começar o dia</div></div><div class="sched-badge live">● Ao Vivo</div></div>
+      <div class="sched-item"><div class="sched-time">10:00–13:00</div><div><div class="sched-name">Foco Total</div><div class="sched-host">Beats perfeitos para estudar e trabalhar</div></div><div class="sched-badge">Study</div></div>
+      <div class="sched-item"><div class="sched-time">13:00–15:00</div><div><div class="sched-name">Almoço Tranquilo</div><div class="sched-host">Ritmos leves e bossa nova lofi</div></div><div class="sched-badge">Bossa</div></div>
+      <div class="sched-item"><div class="sched-time">15:00–18:00</div><div><div class="sched-name">Tarde de Chuva</div><div class="sched-host">Sons de chuva + beats aconchegantes</div></div><div class="sched-badge">Rainy</div></div>
+      <div class="sched-item"><div class="sched-time">18:00–21:00</div><div><div class="sched-name">Entardecer Jazz</div><div class="sched-host">Jazz lofi para o fim da tarde</div></div><div class="sched-badge">Jazz</div></div>
+      <div class="sched-item"><div class="sched-time">21:00–00:00</div><div><div class="sched-name">Noite Estrelada</div><div class="sched-host">Chillhop suave para relaxar</div></div><div class="sched-badge">Chillhop</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- PROGRAMAS -->
+<div id="programas">
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="s-eyebrow">Programas Gravados</div>
+      <h2 class="s-title">Ouça Quando Quiser</h2>
+    </div>
+    <div class="coming-soon-wrap">
+      <div class="coming-soon-icon">🎙️</div>
+      <h3 class="coming-soon-title">Em breve por aqui</h3>
+      <p class="coming-soon-desc">Programas gravados, sets especiais e mixagens exclusivas estão chegando. Fique à vontade enquanto isso — a rádio ao vivo está sempre no ar. ☕</p>
+      <div class="coming-soon-dots">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- PODCASTS -->
+<div class="podcast-bg" id="podcasts">
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="s-eyebrow">Podcasts</div>
+      <h2 class="s-title">Histórias & Conversas</h2>
+    </div>
+    <div class="coming-soon-wrap">
+      <div class="coming-soon-icon">🎧</div>
+      <h3 class="coming-soon-title">Em breve por aqui</h3>
+      <p class="coming-soon-desc">Conversas tranquilas sobre música, cultura e cotidiano. Um espaço para ouvir com calma — em construção com carinho. 🌿</p>
+      <div class="coming-soon-dots">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">Café FM</div>
+      <p>Lofi beats, jazz e sons da natureza — sem copyright, 24 horas por dia. Um lugar aconchegante para estudar, relaxar e sonhar.<br><br>Toda a música transmitida é livre de direitos autorais (Creative Commons / royalty-free).</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navegar</h4>
+      <a href="#player">Ao Vivo</a>
+      <a href="#grade">Programação</a>
+      <a href="#programas">Programas</a>
+      <a href="#podcasts">Podcasts</a>
+    </div>
+    <div class="footer-col">
+      <h4>Fontes de Música</h4>
+      <a href="https://lofigirl.com" target="_blank" rel="noopener">Lofi Girl</a>
+      <a href="https://chillhop.com" target="_blank" rel="noopener">Chillhop Music</a>
+      <a href="https://freemusicarchive.org" target="_blank" rel="noopener">Free Music Archive</a>
+      <a href="https://musicforprogramming.net" target="_blank" rel="noopener">Music for Programming</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Café FM — Toda música é livre de direitos autorais</span>
+    <span>94.7 MHz · Porto Velho, RO</span>
+  </div>
+</footer>
+
+<!-- MINI PLAYER -->
+<div class="mini-player" id="miniPlayer">
+  <div class="mini-prog"><div class="mini-prog-fill" id="miniProg"></div></div>
+  <div class="mini-art" id="miniArt">☕</div>
+  <div class="mini-info">
+    <div class="mini-title" id="miniTitle">Morning Lofi ☕</div>
+    <div class="mini-sub" id="miniSub">Café FM · Ao Vivo</div>
+  </div>
+  <div class="mini-wv">
+    <span style="height:35%;animation-delay:0s"></span>
+    <span style="height:75%;animation-delay:.1s"></span>
+    <span style="height:50%;animation-delay:.2s"></span>
+    <span style="height:100%;animation-delay:.15s"></span>
+    <span style="height:60%;animation-delay:.07s"></span>
+  </div>
+  <button class="mini-btn" id="miniBtnPlay" onclick="toggleMain()">⏸</button>
+  <button class="mini-btn" onclick="closeMini()">✕</button>
+
+<script src="script.js"></script>
+</body>
+</html>
